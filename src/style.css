@@ -1,0 +1,191 @@
+@font-face { font-family: 'Yekan Bakh'; font-weight: 500; font-display: block; src: url('./fonts/YekanBakh-Medium.ttf') format('truetype'); }
+@font-face { font-family: 'Yekan Bakh'; font-weight: 700; font-display: block; src: url('./fonts/YekanBakh-Bold.ttf') format('truetype'); }
+@font-face { font-family: 'Yekan Bakh'; font-weight: 800; font-display: block; src: url('./fonts/YekanBakh-Heavy.ttf') format('truetype'); }
+
+:root {
+  --ice: #BFDDE3;
+  --milk: #FFF8EE;
+  --cobalt: #2546C8;
+  --gum: #FF8FA3;
+  --ink: #17233F;
+  --cobalt-deep: #1B3390; /* cobalt towards ink: the button's side */
+  --cobalt-pale: #CDD1E6; /* cobalt towards milk: the locked button */
+  --soft: #4B546A;        /* ink towards milk: small text, 7:1 on milk */
+  --pad: 16px;
+  --tile: 84px;
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-l: env(safe-area-inset-left, 0px);
+  --safe-r: env(safe-area-inset-right, 0px);
+}
+
+* { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+
+html, body { position: fixed; inset: 0; overflow: hidden; overscroll-behavior: none; background: var(--ice); }
+body {
+  font: 500 16px/1.5 'Yekan Bakh', Tahoma, sans-serif;
+  color: var(--ink);
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  -webkit-text-size-adjust: 100%;
+}
+button, input { font: inherit; color: inherit; }
+button { border: 0; background: none; cursor: pointer; touch-action: manipulation; }
+
+#gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+#gl:active { cursor: grabbing; }
+
+/* Lets taps through to the scene; only the milk parts catch them. */
+#ui { position: absolute; inset: 0; pointer-events: none; }
+#desk, #baking { position: absolute; inset: 0; }
+#top, #panel, #skip { pointer-events: auto; }
+[inert], [inert] * { pointer-events: none !important; }
+
+/* ---- top plate ---- */
+#top {
+  position: absolute;
+  top: calc(var(--safe-t) + 10px);
+  inset-inline: max(12px, var(--safe-r)) max(12px, var(--safe-l));
+  max-width: 560px; margin-inline: auto;
+  display: grid; align-items: center;
+  grid-template: 'back title count' 48px 'bar bar bar' auto / 48px 1fr 48px;
+  padding: 6px 8px 14px;
+  background: var(--milk); border-radius: 22px;
+}
+#back { grid-area: back; width: 48px; height: 48px; display: grid; place-items: center; border-radius: 16px; }
+#back svg { fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+#title { grid-area: title; font-size: 20px; font-weight: 700; line-height: 1.4; text-align: center; outline: none; }
+#count { grid-area: count; font-size: 13px; color: var(--soft); text-align: center; white-space: nowrap; }
+#progress { grid-area: bar; display: flex; gap: 6px; padding: 6px 8px 0; }
+#progress i { flex: 1; height: 6px; border-radius: 3px; background: var(--ice); overflow: hidden; }
+#progress b { display: block; height: 100%; border-radius: 3px; background: var(--gum); transform: scaleX(0); transform-origin: right; }
+[data-step='done'] #top { padding-block: 10px; }
+
+/* ---- bottom panel ---- */
+#panel {
+  position: absolute; bottom: 0; inset-inline: 0;
+  padding: 16px max(var(--pad), var(--safe-r)) calc(var(--safe-b) + 18px) max(var(--pad), var(--safe-l));
+  background: var(--milk); border-radius: 26px 26px 0 0;
+}
+#body, #cta { width: 100%; max-width: 560px; margin-inline: auto; }
+#cta {
+  display: block; min-height: 56px; margin-top: 16px; padding: 8px 20px;
+  border-radius: 18px; background: var(--cobalt); color: var(--milk);
+  font-size: 18px; font-weight: 700;
+  box-shadow: 0 4px 0 var(--cobalt-deep);
+}
+#cta:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--cobalt-deep); }
+#cta[aria-disabled='true'] { background: var(--cobalt-pale); color: var(--ink); box-shadow: none; transform: none; cursor: default; }
+
+/* ---- options ---- */
+.options { display: flex; gap: 10px; min-height: calc(var(--tile) + 44px); }
+.option { position: relative; flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 6px; text-align: center; cursor: pointer; touch-action: manipulation; }
+.option input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.pic { position: relative; height: var(--tile); border-radius: 18px; background: var(--ice); }
+.crop { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; }
+.pic img { width: 100%; height: 100%; padding: 3px; object-fit: contain; display: block; }
+.tick { position: absolute; top: -5px; inset-inline-start: -5px; width: 24px; height: 24px; display: none; }
+.tick circle { fill: var(--ink); }
+.tick path { fill: none; stroke: var(--milk); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.label { font-size: 15px; line-height: 1.3; }
+.options[data-count='5'] { gap: 8px; }
+.options[data-count='5'] .label { font-size: 13px; }
+input:checked ~ .pic { background: var(--gum); box-shadow: 0 0 0 2.5px var(--ink); }
+input:checked ~ .pic .tick { display: block; }
+input:checked ~ .label { font-weight: 700; }
+
+/* ---- name ---- */
+.name { position: relative; }
+.name input {
+  width: 100%; height: 56px; padding-inline: 16px 104px;
+  border: 2px solid var(--soft); border-radius: 18px; background: var(--milk);
+  font-size: 18px; font-weight: 700; outline: none;
+  user-select: text; -webkit-user-select: text;
+}
+.name input::placeholder { color: var(--soft); opacity: 1; font-weight: 500; }
+.name input:focus { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
+#letters { position: absolute; inset-inline-end: 16px; top: 18px; font-size: 13px; color: var(--soft); pointer-events: none; }
+
+/* ---- done ---- */
+.summary h2 { font-size: 22px; line-height: 1.4; text-align: center; overflow-wrap: anywhere; }
+.summary dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px 12px; margin-top: 10px; text-align: center; }
+.summary dt { font-size: 13px; line-height: 1.4; color: var(--soft); }
+.summary dd { font-size: 15px; line-height: 1.5; font-weight: 700; margin: 0; }
+.summary .toppings { grid-column: 1 / -1; }
+
+/* ---- baking ---- */
+#wait {
+  position: absolute; top: calc(var(--safe-t) + 10px); left: 50%; transform: translateX(-50%);
+  padding: 10px 22px; border-radius: 22px; background: var(--milk);
+  font-size: 18px; font-weight: 700; white-space: nowrap;
+}
+#skip {
+  position: absolute; bottom: calc(var(--safe-b) + 18px); left: 50%; transform: translateX(-50%);
+  min-width: 104px; min-height: 48px; padding: 8px 24px; border-radius: 18px; background: var(--milk);
+}
+
+/* ---- focus ---- */
+button:focus-visible, .option input:focus-visible ~ .pic { outline: 3px solid var(--ink); outline-offset: 4px; }
+#back:focus-visible { outline-offset: -4px; }
+#title:focus-visible { text-decoration: underline 3px var(--gum); text-underline-offset: 7px; }
+
+/* ---- sizes: layout.js sets the data attributes, so CSS and the camera always agree ---- */
+[data-height='mid'] { --tile: 68px; }
+[data-height='mid'] #panel { padding-top: 14px; }
+[data-height='mid'] #cta { margin-top: 10px; min-height: 54px; }
+
+@media (min-width: 600px) {
+  [data-layout='stack'] { --tile: 104px; }
+  [data-layout='stack'] #panel { padding-top: 22px; }
+}
+
+/* keyboard open: only what is needed to type and to see the box */
+[data-typing] #panel { padding-block: 10px; }
+[data-typing] #cta { margin-top: 8px; margin-bottom: 4px; min-height: 52px; }
+[data-typing] #progress { display: none; }
+[data-typing] #top { padding-block: 0; }
+
+/* panel on the right, scene on the left */
+[data-layout='side'] {
+  --tile: 104px;
+  #desk {
+    inset: 0 0 0 auto; width: calc(400px + var(--safe-r));
+    display: flex; flex-direction: column; justify-content: flex-start;
+    /* a fixed start: the title stays put while the steps below it differ in height */
+    padding: clamp(20px, 15vh, 180px) calc(32px + var(--safe-r)) 24px 32px;
+    background: var(--milk); pointer-events: auto;
+  }
+  #top, #panel { position: relative; inset: auto; width: 100%; max-width: none; padding: 0; background: none; border-radius: 0; }
+  #top { grid-template: 'back . count' 48px 'bar bar bar' auto 'title title title' auto / 48px 1fr auto; }
+  #top { row-gap: 0; }
+  #back { margin-inline-start: -12px; }
+  #count { font-size: 15px; }
+  #progress { padding: 6px 0 0; }
+  #title { font-size: 28px; text-align: start; margin-block: 28px 20px; }
+  .options { min-height: 0; }
+  .options[data-count='5'] { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px 12px; }
+  .options[data-count='5'] .label { font-size: 15px; }
+  #cta { margin-top: 28px; }
+  .summary h2 { text-align: start; }
+  .summary dl { text-align: start; gap: 16px 12px; margin-top: 16px; }
+}
+[data-layout='side'][data-height='low'] {
+  --tile: 72px;
+  #desk { justify-content: center; width: calc(min(46vw, 372px) + var(--safe-r)); padding-block: 10px 14px; padding-left: 20px; padding-right: calc(20px + var(--safe-r)); }
+  #top { grid-template: 'back title count' 48px 'bar bar bar' auto / 48px 1fr auto; }
+  #title { font-size: 19px; margin-block: 0; }
+  #progress { padding-top: 2px; }
+  .options { margin-top: 14px; }
+  .options[data-count='5'] { display: flex; gap: 6px; }
+  .options[data-count='5'] .label { font-size: 12px; }
+  .name { margin-top: 14px; }
+  #cta { margin-top: 12px; min-height: 52px; }
+  .summary h2, .summary dl { text-align: center; }
+  .summary dl { gap: 6px 12px; margin-top: 6px; }
+}
+
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.no-webgl { position: absolute; inset: 0; display: grid; place-content: center; padding: 32px; max-width: 30em; margin: auto; text-align: center; font-size: 18px; line-height: 1.8; }
+
+/* the pizza pictures have air above and below, so on wide tiles they can come closer */
+[data-layout='stack'] .options:not([data-count='5']) .pic img, [data-height='low'] .options:not([data-count='5']) .pic img { scale: 1.3; }
