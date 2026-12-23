@@ -1,0 +1,35 @@
+import{i as e,n as t,r as n,t as r}from"./index-CRmLy_ct.js";var i=`فقط مال خودم`,a=`demo=done&dough=thin&sauce=tomato&cheese=mozzarella&toppings=pepperoni,mushroom,olive,basil&name=${encodeURIComponent(i)}`,o=`این یکی رو<br><mark>فقط برای خودم</mark><br>ساختم.`,s={dough:`خمیرش لبه‌پنیری؟ نه، نازک.`,sauce:`سسش؟ فقط گوجه.`,cheese:`پنیرش هم موتزارلا.`,toppings:`روش هرچی دلم بخواد.`,bake:`حالا بره تو تنور…`,name:`اسمش رو هم خودم می‌ذارم.`,done:`پیتزای تو، قانون تو.`},c=`
+:root { --reel-top: 12.2vh; --reel-low: 22.2vh; --reel-side: 14.2vw; }
+#reel, #reel * { pointer-events: none; }
+#reel { position: fixed; inset: 0; z-index: 9; overflow: hidden; }
+#reel .say, #reel .hook { position: absolute; top: var(--reel-top); left: 50%; opacity: 0; color: var(--ink); background: var(--milk); font-weight: 700; text-align: center; }
+#reel .say { padding: 7px 24px 9px; border-radius: 24px; font-size: 25px; line-height: 1.5; white-space: nowrap; }
+#reel .hook { padding: 14px 30px 18px; border-radius: 34px; font-size: 41px; line-height: 1.42; white-space: nowrap; }
+#reel mark { color: inherit; background: var(--gum); border-radius: 14px; padding: 0 12px 3px; }
+#reel .finger { position: absolute; top: 0; left: 0; width: 46px; height: 46px; margin: -23px; opacity: 0; }
+#reel .finger i { position: absolute; inset: 0; border-radius: 50%; }
+#reel .dot { background: rgb(255 248 238 / .6); border: 3px solid var(--ink); }
+#reel .ring { border: 3px solid var(--ink); opacity: 0; }
+#name { caret-color: transparent; }
+.option input:focus-visible ~ .pic, #cta:focus-visible { outline: none; }
+#skip { visibility: hidden; }
+[data-layout='stack'] {
+  --tile: 58px;
+  #top { top: var(--reel-top); height: 56px; padding: 0; visibility: hidden; }
+  #wait { top: var(--reel-top); height: 56px; visibility: hidden; }
+  #skip { bottom: var(--reel-low); }
+  #panel { bottom: var(--reel-low); inset-inline: var(--reel-side); padding: 12px 14px 18px; border-radius: 26px; }
+  #cta { margin-top: 10px; min-height: 50px; }
+  .options { min-height: 0; }
+  .options[data-count='5'] { gap: 6px; }
+  .options[data-count='5'] .label { font-size: 12px; }
+  .name input { height: 50px; padding-inline: 14px 88px; }
+  #letters { top: 15px; inset-inline-end: 14px; }
+  .summary h2 { font-size: 20px; }
+  .summary dl { gap: 4px 8px; margin-top: 4px; }
+  .summary .toppings dt { display: none; }
+}
+[data-layout='side'] {
+  #reel .say, #reel .hook { left: calc(50% - 200px); } /* over the scene, not over the panel */
+  #wait { visibility: hidden; }
+}`,l=e=>document.querySelector(e),u=(e,t=``)=>Object.assign(document.createElement(`div`),{className:e,innerHTML:t}),d=(e,t,n)=>e+(t-e)*n,f=(e,n,i=r.inOut)=>new Promise(r=>{t({dur:e,ease:i,update:n,done:r})}),p=async e=>{for(;!e();)await n(1/60)};function m({world:t,order:a,thumb:m,reduced:h}){let g=document.createElement(`style`);g.textContent=c,document.head.append(g);let _=u(``);_.id=`reel`;let v=u(`hook`,o),y=u(`say`),b=u(`finger`,`<i class="ring"></i><i class="dot"></i>`),[x,S]=b.children;_.append(v,y,b),document.body.append(_);let C=l(`#ui`),w=()=>document.documentElement.dataset.layout===`stack`,T={done:!1};for(let e of[`pointerdown`,`mousedown`,`touchstart`,`click`,`keydown`])addEventListener(e,e=>{!T.done&&e.isTrusted&&(e.stopImmediatePropagation(),e.preventDefault())},{capture:!0,passive:!1});let E=t.resize,D=null,O=null,k=null,A=1,j=(e,t,n,r)=>e&&w()?e(t,n,r):r;t.resize=(e,t,n)=>{D=[e,t,n];let r=j(O,...D),i=j(k,...D);E(e,t,Object.fromEntries([`x`,`y`,`w`,`h`].map(e=>[e,d(r[e],i[e],A)])))};function M(e,n){if(O=k,k=e,A=0,!n)A=1,t.resize(...D);else return f(n,e=>{A=e,t.resize(...D)})}let N=(e,t,n=0)=>(r,i,a)=>({x:a.x-n*r,y:a.y-e*i,w:a.w+2*n*r,h:a.h+(e+t)*i}),P={hook:(e,t)=>({x:0,y:.35*t,w:e,h:.45*t}),build:N(.02,.025),bake:N(.03,.08),name:N(.05,.035,.08),done:(e,t)=>({x:-.08*e,y:.137*t,w:1.16*e,h:.42*t})},F=t.bake;t.bake=()=>F().then(()=>n(1.1));let I=(e,t,n=0)=>{e.style.opacity=t,e.style.transform=`translate(-50%, ${n}px)`};async function L(){y.textContent&&await f(.14,e=>I(y,1-e,-8*e),r.linear),y.textContent=``}async function R(e){await L(),y.textContent=e,await f(.26,e=>I(y,e,10*(1-e)),r.out)}let z={x:innerWidth*.5,y:innerHeight*.92,seen:0,press:0};function B(){b.style.opacity=z.seen,b.style.transform=`translate(${z.x}px, ${z.y}px)`,S.style.transform=`scale(${1-.24*z.press})`}function V(e,t,n){let r={...z};return f(h?.01:n,n=>{z.x=d(r.x,e,n),z.y=d(r.y,t,n),z.seen=Math.max(r.seen,Math.min(1,n*2.5)),B()})}let H=(e,t)=>{let n=z.press;return f(t,t=>{z.press=d(n,e,t),B()},r.out)},U=()=>{f(.45,e=>{x.style.opacity=.8*(1-e),x.style.transform=`scale(${1+.9*e})`},r.out)},W=()=>{let e=z.seen;return f(.2,t=>{z.seen=e*(1-t),B()})};async function G(e,{x:t=.5,y:n=.5,dur:r=.34}={}){let i=l(e).getBoundingClientRect(),a=i.left+i.width*t,o=i.top+i.height*n;await V(a,o,r),await p(()=>!l(e).closest(`[inert]`));let s=document.elementFromPoint(a,o),c=l(e);if(!c.contains(s)&&s!==c)throw Error(`reel: ${e} is covered by ${s?.id||s?.className}`);await H(1,.07),U(),c.id===`cta`&&(c.style.transform=`translateY(3px)`),c.id===`name`?c.focus({preventScroll:!0}):s.click(),await H(0,.12),c.id===`cta`&&(c.style.transform=``)}let K=(e,t)=>G(`.option:has([value="${e}"])`,{y:.4,...t}),q=()=>G(`#cta`,{x:.16});async function J(e,t,{x:n=.5-e/2,y:i,e:a=r.inOut}){let o=l(`#gl`),s=(t,r)=>o.dispatchEvent(new PointerEvent(t,{pointerId:77,pointerType:`touch`,clientX:innerWidth*(n+e*r),clientY:innerHeight*i}));s(`pointerdown`,0),await f(t,t=>{s(`pointermove`,t),z.seen&&(z.x=innerWidth*(n+e*t),B())},a),s(`pointerup`,1)}C.style.opacity=0,I(v,1),D=[innerWidth,innerHeight,{...t.stage.view.rect}],t.apply(void 0,`dough`);for(let t in e)for(let{id:n}of e[t])m(t,n);return t.apply(a,`reveal`),M(P.hook,0),async function(){await J(.3,2.1,{y:.6,e:r.linear}),l(`#cta`).click(),M(P.build,.9),await f(.25,e=>I(v,1-e,-12*e),r.linear),f(.35,e=>{C.style.opacity=e}),R(s.dough),await n(.35),await K(`stuffed`,{dur:.5}),await n(.75),await K(`thin`),await n(.75),await q(),R(s.sauce),await n(.45),await K(`tomato`),await n(1.3),await q(),R(s.cheese),await n(.45),await K(`mozzarella`),await n(1.35),await q(),R(s.toppings),await n(.45);for(let e of[`pepperoni`,`mushroom`,`olive`,`basil`])await K(e,{dur:.26}),await n(.16);await n(.35),await V(innerWidth*.3,innerHeight*.4,.3),await H(1,.08),await J(.4,.6,{x:.3,y:.4}),await H(0,.1),await q(),W(),R(s.bake),M(P.bake,.6),await n(4.2),await L(),await p(()=>a.step===`name`),R(s.name),M(P.name,.7),await n(.75),l(`#name`).inputMode=`none`,await G(`#name`,{x:.5}),W();for(let e=1;e<=12;e++){let t=l(`#name`);t.value=i.slice(0,e),t.dispatchEvent(new InputEvent(`input`,{bubbles:!0})),await n(.085)}await n(.4),await q(),W(),M(P.done,.7),await n(.7),await R(s.done),await n(3),T.done=!0}().catch(e=>{T.error=String(e),console.error(e)}),T}export{a as START,m as createReel};
